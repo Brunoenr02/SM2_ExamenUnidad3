@@ -15,6 +15,10 @@ Trivy revisa `apps/mobile/pubspec.lock` y bloquea hallazgos HIGH o CRITICAL.
 La primera revisión reportó cero. Dependabot tiene revisiones semanales
 de Pub y de GitHub Actions.
 
+Zizmor revisa los workflows con severidad media como mínimo. El job Android
+usa el entorno `android-build`, limitado a `main`, y se ejecuta después
+de los tres análisis de seguridad.
+
 ## Coordinador compartido de borradores en editores móviles —21/11/2026
 
 Por la tarea pendiente de ADR-173, según

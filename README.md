@@ -34,7 +34,7 @@
 
 ### 2. Saque del código las claves y direcciones de su app
 
-El job `Compilar APK con GitHub Secrets` del workflow `Security` genera un APK de prueba en cada push a `main`. Crea un JSON temporal desde los secretos del repositorio, lo pasa a Flutter con `--dart-define-from-file` y lo elimina al terminar.
+El job `Compilar APK con GitHub Secrets` del workflow `Security` genera un APK de prueba en cada push a `main`. Crea un JSON temporal desde los secretos del entorno `android-build`, lo pasa a Flutter con `--dart-define-from-file` y lo elimina al terminar.
 
 | Valor | Dónde estaba | De dónde se lee ahora |
 | --- | --- | --- |
@@ -51,6 +51,13 @@ GitHub Secrets protege los valores durante la automatización. Flutter incorpora
 - El job `Dependencias Flutter (Trivy)` de [Security](.github/workflows/security.yml) analiza `apps/mobile/pubspec.lock` en pushes y pull requests hacia `main`. Muestra una tabla y falla si encuentra vulnerabilidades `HIGH` o `CRITICAL` en las dependencias de Pub.
 - La revisión inicial reportó cero hallazgos de esas severidades. Se conservaron las versiones de `pubspec.yaml` y `pubspec.lock`.
 - [Dependabot](.github/dependabot.yml) revisa cada lunes Pub en `/apps/mobile` y las acciones de GitHub desde la raíz. Cuando hay versiones nuevas, propone las actualizaciones mediante pull requests.
+
+### 4. Limite lo que el pipeline puede hacer
+
+- El workflow [Security](.github/workflows/security.yml) declara `permissions: contents: read`. Las acciones se fijan a un SHA completo con su versión anotada y el checkout evita persistir credenciales.
+- Cada job tiene `timeout-minutes`. `concurrency` cancela ejecuciones anteriores del mismo workflow sobre la misma referencia cuando llega una ejecución nueva.
+- Zizmor audita los workflows locales y falla ante hallazgos de severidad media o alta. La compilación espera que pasen Gitleaks, Trivy y Zizmor.
+- Los tres valores de compilación están en el entorno `android-build`, restringido a la rama `main`. Solo el job de Android solicita ese entorno.
 
 ## 🐾 Sobre el proyecto
 
