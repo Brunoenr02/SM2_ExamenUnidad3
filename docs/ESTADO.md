@@ -1,5 +1,12 @@
 # Estado del proyecto
 
+## Examen pr?ctico de la Unidad III ? Tipo 04
+
+El workflow [Security](../.github/workflows/security.yml) incorpora la
+revisi?n de secretos con Gitleaks para pushes y pull requests hacia `main`.
+El escaneo revisa el historial de la revisi?n evaluada y oculta los valores
+detectados en el registro.
+
 ## Coordinador compartido de borradores en editores móviles —21/11/2026
 
 Por la tarea pendiente de ADR-173, según

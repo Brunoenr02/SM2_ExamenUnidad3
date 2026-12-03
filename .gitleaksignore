@@ -1,0 +1,3 @@
+# Valores ficticios de Supabase usados por dos pruebas con backend simulado.
+076839565081aa8fd0e42725f69f9d9c973d02b0:apps/platform/tests/credential_fixture.mjs:generic-api-key:50
+076839565081aa8fd0e42725f69f9d9c973d02b0:apps/platform/tests/moderation_fixture.mjs:generic-api-key:51
