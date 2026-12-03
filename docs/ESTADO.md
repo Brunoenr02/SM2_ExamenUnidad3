@@ -3,7 +3,7 @@
 ## Examen pr?ctico de la Unidad III ? Tipo 04
 
 El workflow [Security](../.github/workflows/security.yml) incorpora la
-revisi?n de secretos con Gitleaks para pushes y pull requests hacia `master` y `main`. Se retiraron los workflows de la copia original ajenos al examen.
+revisi?n de secretos con Gitleaks para pushes y pull requests hacia `main`. Se retiraron los workflows de la copia original ajenos al examen.
 El escaneo revisa el historial de la revisi?n evaluada y oculta los valores
 detectados en el registro.
 
