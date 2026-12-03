@@ -27,7 +27,7 @@
 
 ### 1. Busque secretos en cada cambio
 
-- Workflow [Security](.github/workflows/security.yml). Se ejecuta en `ubuntu-latest` con cada push a `main` y en los pull requests hacia esa rama.
+- Workflow [Security](.github/workflows/security.yml). Se ejecuta en `ubuntu-latest` con cada push o pull request hacia `master` (rama de trabajo) o `main` (rama requerida por el examen).
 - El job `Gitleaks` descarga el historial completo y analiza todos los commits alcanzables desde la revisi?n comprobada. Una coincidencia hace fallar el check y el registro muestra el archivo y la l?nea con el valor oculto.
 - Archivos del proyecto afectados en este punto: `.github/workflows/security.yml`, `README.md`, `docs/ESTADO.md` y `.gitleaksignore`. La configuraci?n de prueba de `test/secreto` se usa solo en el pull request de demostraci?n.
 - `.gitleaksignore` identifica por huella dos falsos positivos del commit inicial en `apps/platform/tests/credential_fixture.mjs` y `apps/platform/tests/moderation_fixture.mjs`. Ambos usan el mismo valor ficticio de Supabase para peticiones simuladas. La regla sigue activa para todo el historial.
