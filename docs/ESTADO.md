@@ -1,15 +1,19 @@
 # Estado del proyecto
 
-## Examen pr?ctico de la Unidad III ? Tipo 04
+## Examen práctico de la Unidad III · Tipo 04
 
 El workflow [Security](../.github/workflows/security.yml) incorpora la
-revisi?n de secretos con Gitleaks para pushes y pull requests hacia `main`. Se retiraron los workflows de la copia original ajenos al examen.
-El escaneo revisa el historial de la revisi?n evaluada y oculta los valores
+revisión de secretos con Gitleaks para pushes y pull requests hacia `main`. Se retiraron los workflows de la copia original ajenos al examen.
+El escaneo revisa el historial de la revisión evaluada y oculta los valores
 detectados en el registro.
 
 El job Android compila en `main` con la URL de Supabase, la clave publicable
 y la URL web inyectadas desde GitHub Secrets. El entorno local sigue usando
 `apps/mobile/config/supabase.local.json`, ignorado por Git.
+
+Trivy revisa `apps/mobile/pubspec.lock` y bloquea hallazgos HIGH o CRITICAL.
+La primera revisión reportó cero. Dependabot tiene revisiones semanales
+de Pub y de GitHub Actions.
 
 ## Coordinador compartido de borradores en editores móviles —21/11/2026
 

@@ -23,13 +23,13 @@
 
 ---
 
-## Examen pr?ctico de la Unidad III ? Tipo 04
+## Examen práctico de la Unidad III · Tipo 04
 
 ### 1. Busque secretos en cada cambio
 
 - Workflow [Security](.github/workflows/security.yml). Se ejecuta en `ubuntu-latest` con cada push o pull request hacia `main`.
-- El job `Gitleaks` descarga el historial completo y analiza todos los commits alcanzables desde la revisi?n comprobada. Una coincidencia hace fallar el check y el registro muestra el archivo y la l?nea con el valor oculto.
-- Archivos del proyecto afectados en este punto: `.github/workflows/security.yml`, `README.md`, `docs/ESTADO.md` y `.gitleaksignore`. La configuraci?n de prueba de `test/secreto` se usa solo en el pull request de demostraci?n.
+- El job `Gitleaks` descarga el historial completo y analiza todos los commits alcanzables desde la revisión comprobada. Una coincidencia hace fallar el check y el registro muestra el archivo y la línea con el valor oculto.
+- Archivos del proyecto afectados en este punto: `.github/workflows/security.yml`, `README.md`, `docs/ESTADO.md` y `.gitleaksignore`. La configuración de prueba de `test/secreto` se usa solo en el pull request de demostración.
 - `.gitleaksignore` identifica por huella dos falsos positivos del commit inicial en `apps/platform/tests/credential_fixture.mjs` y `apps/platform/tests/moderation_fixture.mjs`. Ambos usan el mismo valor ficticio de Supabase para peticiones simuladas. La regla sigue activa para todo el historial.
 
 ### 2. Saque del código las claves y direcciones de su app
@@ -45,6 +45,12 @@ El job `Compilar APK con GitHub Secrets` del workflow `Security` genera un APK d
 Se modificaron `.github/workflows/security.yml`, `apps/mobile/lib/app/bootstrap.dart`, las plantillas y la documentación de configuración. Las opciones del archivo local están en [Archivo de configuración](#-archivo-de-configuración).
 
 GitHub Secrets protege los valores durante la automatización. Flutter incorpora las variables al APK, donde alguien que inspeccione el binario puede recuperarlas. Usa exclusivamente una clave publicable de Supabase en el cliente.
+
+### 3. Revise las dependencias vulnerables y manténgalas al día
+
+- El job `Dependencias Flutter (Trivy)` de [Security](.github/workflows/security.yml) analiza `apps/mobile/pubspec.lock` en pushes y pull requests hacia `main`. Muestra una tabla y falla si encuentra vulnerabilidades `HIGH` o `CRITICAL` en las dependencias de Pub.
+- La revisión inicial reportó cero hallazgos de esas severidades. Se conservaron las versiones de `pubspec.yaml` y `pubspec.lock`.
+- [Dependabot](.github/dependabot.yml) revisa cada lunes Pub en `/apps/mobile` y las acciones de GitHub desde la raíz. Cuando hay versiones nuevas, propone las actualizaciones mediante pull requests.
 
 ## 🐾 Sobre el proyecto
 

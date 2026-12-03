@@ -41,6 +41,33 @@ jobs:
           "$RUNNER_TEMP/gitleaks" git --redact=100 --verbose \
             --log-opts='--full-history --diff-merges=first-parent HEAD' .
 
+  dependencies:
+    name: Dependencias Flutter (Trivy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Descargar los manifiestos de Flutter
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Instalar Trivy 0.77.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=trivy_0.77.0_Linux-64bit.tar.gz
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/aquasecurity/trivy/releases/download/v0.77.0/$archive" \
+            --output "$archive"
+          printf '%s  %s\n' 'c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6' "$archive" \
+            | sha256sum --check
+          tar -xzf "$archive" trivy
+
+      - name: Revisar vulnerabilidades HIGH y CRITICAL
+        run: |
+          test -s apps/mobile/pubspec.lock
+          "$RUNNER_TEMP/trivy" fs --scanners vuln --severity HIGH,CRITICAL \
+            --exit-code 1 --format table --no-progress apps/mobile
+
   android:
     name: Compilar APK con GitHub Secrets
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
