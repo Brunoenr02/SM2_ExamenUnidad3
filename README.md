@@ -32,6 +32,20 @@
 - Archivos del proyecto afectados en este punto: `.github/workflows/security.yml`, `README.md`, `docs/ESTADO.md` y `.gitleaksignore`. La configuraci?n de prueba de `test/secreto` se usa solo en el pull request de demostraci?n.
 - `.gitleaksignore` identifica por huella dos falsos positivos del commit inicial en `apps/platform/tests/credential_fixture.mjs` y `apps/platform/tests/moderation_fixture.mjs`. Ambos usan el mismo valor ficticio de Supabase para peticiones simuladas. La regla sigue activa para todo el historial.
 
+### 2. Saque del código las claves y direcciones de su app
+
+El job `Compilar APK con GitHub Secrets` del workflow `Security` genera un APK de prueba en cada push a `main`. Crea un JSON temporal desde los secretos del repositorio, lo pasa a Flutter con `--dart-define-from-file` y lo elimina al terminar.
+
+| Valor | Dónde estaba | De dónde se lee ahora |
+| --- | --- | --- |
+| `SUPABASE_URL` | Aparecía en ejemplos de OAuth de la documentación. Flutter ya la leía en `AppConfig` desde el entorno de compilación. | GitHub Secret `SUPABASE_URL` en CI y `config/supabase.local.json` en desarrollo. |
+| `SUPABASE_PUBLISHABLE_KEY` | JSON local ignorado. Flutter ya la leía desde el entorno de compilación. | GitHub Secret `SUPABASE_PUBLISHABLE_KEY` en CI y el mismo JSON local en desarrollo. |
+| `PUBLIC_CASE_WEB_URL` | Valor fijo de respaldo en `app/bootstrap.dart`. | GitHub Secret `PUBLIC_CASE_WEB_URL` en CI y el mismo JSON local en desarrollo. |
+
+Se modificaron `.github/workflows/security.yml`, `apps/mobile/lib/app/bootstrap.dart`, las plantillas y la documentación de configuración. Las opciones del archivo local están en [Archivo de configuración](#-archivo-de-configuración).
+
+GitHub Secrets protege los valores durante la automatización. Flutter incorpora las variables al APK, donde alguien que inspeccione el binario puede recuperarlas. Usa exclusivamente una clave publicable de Supabase en el cliente.
+
 ## 🐾 Sobre el proyecto
 
 Entre Huellas conecta a quienes buscan una mascota con personas que pueden aportar información para recuperarla. El MVP contempla búsquedas de mascotas perdidas, avisos vinculados, fichas públicas mediante QR y seguimiento de la recuperación.
@@ -195,6 +209,7 @@ Si `config/supabase.local.json` ya existe, conserva tu configuración. El respon
 | --- | --- |
 | `SUPABASE_URL` | URL HTTPS del entorno de desarrollo compartido |
 | `SUPABASE_PUBLISHABLE_KEY` | Clave publicable del mismo entorno, con prefijo `sb_publishable_` |
+| `PUBLIC_CASE_WEB_URL` | Origen HTTPS de la web pública de Entre Huellas, usado por coincidencias y enlaces compartidos |
 | `EMAIL_OTP_VALIDITY_MINUTES` | Minutos de validez del código, solo si coinciden con la configuración real del servidor |
 
 La plantilla contiene `15` para la validez del código: confírmalo con el responsable. Si el plazo no está confirmado, elimina ese campo; la app puede mostrar la instrucción sin afirmar una duración. Este valor informa en la interfaz y **no modifica la caducidad del servidor**.

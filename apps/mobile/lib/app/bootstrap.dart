@@ -213,16 +213,10 @@ Future<AppBootstrap> bootstrapApp(AppConfig config) async {
           supabase.client,
           redirectUri: kIsWeb ? null : AppConfig.authRedirectUri,
         );
+        const publicCaseWebUrl = String.fromEnvironment('PUBLIC_CASE_WEB_URL');
         return AppBootstrap(
           caseMatchingRepository: CaseMatchingRepositoryImpl(
-            MatchingSource(
-              supabase.client,
-              http.Client(),
-              const String.fromEnvironment(
-                'PUBLIC_CASE_WEB_URL',
-                defaultValue: 'https://entrehuellas.app',
-              ),
-            ),
+            MatchingSource(supabase.client, http.Client(), publicCaseWebUrl),
           ),
           userBlockRepository: UserBlockRepositoryImpl(
             SupabaseUserBlockSource(supabase.client),
@@ -247,10 +241,7 @@ Future<AppBootstrap> bootstrapApp(AppConfig config) async {
               boldFont: () => rootBundle.load('assets/fonts/Roboto-Bold.ttf'),
             ),
             const NativePosterExportSource(),
-            webBaseUrl: const String.fromEnvironment(
-              'PUBLIC_CASE_WEB_URL',
-              defaultValue: 'https://entrehuellas.app',
-            ),
+            webBaseUrl: publicCaseWebUrl,
             publicWebReady: const bool.fromEnvironment('PUBLIC_CASE_WEB_READY'),
           ),
           notificationRepository: NotificationRepositoryImpl(
@@ -267,10 +258,7 @@ Future<AppBootstrap> bootstrapApp(AppConfig config) async {
               const NativePosterExportSource(),
               copyText: (text) => Clipboard.setData(ClipboardData(text: text)),
             ),
-            webBaseUrl: const String.fromEnvironment(
-              'PUBLIC_CASE_WEB_URL',
-              defaultValue: 'https://entrehuellas.app',
-            ),
+            webBaseUrl: publicCaseWebUrl,
             publicWebReady: const bool.fromEnvironment('PUBLIC_CASE_WEB_READY'),
           ),
           savedCasesRepository: SavedCasesRepositoryImpl(

@@ -7,6 +7,10 @@ revisi?n de secretos con Gitleaks para pushes y pull requests hacia `main`. Se r
 El escaneo revisa el historial de la revisi?n evaluada y oculta los valores
 detectados en el registro.
 
+El job Android compila en `main` con la URL de Supabase, la clave publicable
+y la URL web inyectadas desde GitHub Secrets. El entorno local sigue usando
+`apps/mobile/config/supabase.local.json`, ignorado por Git.
+
 ## Coordinador compartido de borradores en editores móviles —21/11/2026
 
 Por la tarea pendiente de ADR-173, según
@@ -5891,7 +5895,7 @@ aprobadas con esas integraciones. FCM sigue pospuesto. Ready #14/#43 sin iniciar
 
 Única red de producto nueva: consulta pública Google authorize sin seguir
 redirecciones/login, HTTP302 a accounts.google.com con redirect_uri correcto
-https://entrehuellas-supabase.kormind.com/auth/v1/callback. El antiguo fallo por
+https://TU_BACKEND.example.com/auth/v1/callback. El antiguo fallo por
 ruta duplicada no es actual. No se imprimen códigos/estado/tokens/client_id ni
 se considera esa consulta una sesión OAuth completa.
 
@@ -7860,7 +7864,7 @@ Las pruebas de sesión usan un repositorio sustituido; no equivalen a acceso con
 ## Diagnóstico de Google OAuth, 7 de octubre de 2026
 
 - Captura Android: Google rechaza el ingreso con `400 redirect_uri_mismatch`. La captura del cliente web autoriza el callback público con una sola ruta `/auth/v1/callback`.
-- Consulta de diagnóstico sin seguir redirecciones ni iniciar sesión: Auth responde HTTP 302 y envía `https://entrehuellas-supabase.kormind.com/auth/v1/auth/v1/callback` a Google. Confirmada duplicación de ruta en el callback generado por el servidor. No se imprimieron claves, códigos, estado OAuth ni tokens.
+- Consulta de diagnóstico sin seguir redirecciones ni iniciar sesión: Auth responde HTTP 302 y envía `https://TU_BACKEND.example.com/auth/v1/auth/v1/callback` a Google. Confirmada duplicación de ruta en el callback generado por el servidor. No se imprimieron claves, códigos, estado OAuth ni tokens.
 - Documentada corrección de la variable efectiva `GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI` y revisión de su composición con `API_EXTERNAL_URL`, seguida de recreación del servicio Auth. Flutter/SQL no requieren cambios para este error. No se accedió al servidor ni se modificó Google Cloud.
 - Pendiente identificar la plataforma de despliegue, corregir su configuración, volver a consultar el callback y repetir el ingreso real. Sin nuevas pruebas Flutter ni build: solo diagnóstico de red y documentación.
 

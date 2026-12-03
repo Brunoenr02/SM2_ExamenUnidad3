@@ -237,7 +237,7 @@ Las notas antiguas de028 pendiente inferiores quedan sustituidas por esta confir
 
 
 **Google, auditoría18/10:** el authorize público devuelve302 a Google con
-redirect_uri https://entrehuellas-supabase.kormind.com/auth/v1/callback,
+redirect_uri https://TU_BACKEND.example.com/auth/v1/callback,
 sin duplicación. El diagnóstico de ruta duplicada del7/10 es histórico; no
 repetir su corrección en un servidor que ya responde así. Falta demostrar el
 retorno Android abierto/cerrado; esta consulta no autentica una cuenta ni
@@ -535,15 +535,15 @@ En web, OAuth usa el retorno de Site URL configurado en Supabase; la prueba prin
 El 7 de octubre de 2026 se consultó el endpoint público `/auth/v1/authorize?provider=google`, solicitando el retorno móvil y sin seguir la redirección ni autenticar una cuenta. La respuesta HTTP 302 envió a Google:
 
 ```text
-https://entrehuellas-supabase.kormind.com/auth/v1/auth/v1/callback
+https://TU_BACKEND.example.com/auth/v1/auth/v1/callback
 ```
 
-La captura de Google Cloud autoriza `https://entrehuellas-supabase.kormind.com/auth/v1/callback`. La ruta duplicada explica `redirect_uri_mismatch`: Google exige coincidencia exacta de la URI con el cliente OAuth usado.
+La captura de Google Cloud autoriza `https://TU_BACKEND.example.com/auth/v1/callback`. La ruta duplicada explica `redirect_uri_mismatch`: Google exige coincidencia exacta de la URI con el cliente OAuth usado.
 
 En la configuración efectiva del servicio Auth/GoTrue del servidor, el valor debe ser:
 
 ```dotenv
-GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI=https://entrehuellas-supabase.kormind.com/auth/v1/callback
+GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI=https://TU_BACKEND.example.com/auth/v1/callback
 ```
 
 Revisar el Compose o la plantilla del despliegue que construye esa variable. Por ejemplo, si `API_EXTERNAL_URL` ya termina en `/auth/v1`, añadir nuevamente `/auth/v1/callback` duplica la ruta; en esa composición corresponde `${API_EXTERNAL_URL}/callback`. La ubicación y composición exactas dependen del despliegue. Añadir una variable al `.env` no basta si Compose la sobrescribe o no la pasa al contenedor. Recrear/redesplegar el servicio Auth para aplicar el cambio y comprobar de nuevo su redirección. No modificar a ciegas `API_EXTERNAL_URL`, que también puede ser usado por otras partes del servicio.

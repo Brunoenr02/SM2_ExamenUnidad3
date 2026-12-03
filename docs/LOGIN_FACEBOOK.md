@@ -28,7 +28,7 @@ En Facebook Login → Settings → Valid OAuth Redirect URIs registrar exactamen
 el callback del Auth autohospedado del proyecto:
 
 ```text
-https://entrehuellas-supabase.kormind.com/auth/v1/callback
+https://TU_BACKEND.example.com/auth/v1/callback
 ```
 
 Confirmar que sigue siendo el dominio público efectivo del servidor antes de
@@ -48,7 +48,7 @@ Esta instalación es autohospedada. En el Compose existente, dentro de
 GOTRUE_EXTERNAL_FACEBOOK_ENABLED: "true"
 GOTRUE_EXTERNAL_FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID}
 GOTRUE_EXTERNAL_FACEBOOK_SECRET: ${FACEBOOK_SECRET}
-GOTRUE_EXTERNAL_FACEBOOK_REDIRECT_URI: https://entrehuellas-supabase.kormind.com/auth/v1/callback
+GOTRUE_EXTERNAL_FACEBOOK_REDIRECT_URI: https://TU_BACKEND.example.com/auth/v1/callback
 ```
 
 En Environment privado de Dokploy, definir `FACEBOOK_CLIENT_ID` con el App ID y

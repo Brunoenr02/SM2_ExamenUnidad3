@@ -40,3 +40,79 @@ jobs:
         run: |
           "$RUNNER_TEMP/gitleaks" git --redact=100 --verbose \
             --log-opts='--full-history --diff-merges=first-parent HEAD' .
+
+  android:
+    name: Compilar APK con GitHub Secrets
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: apps/mobile
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx3g -Dorg.gradle.workers.max=2
+    steps:
+      - name: Descargar la app
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Preparar Java 17
+        uses: actions/setup-java@be666c2fcd27ec809703dec50e508c2fdc7f6654 # v5.2.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: '3.35.6'
+
+      - name: Instalar dependencias de Flutter
+        run: flutter pub get --enforce-lockfile
+
+      - name: Probar la configuración de la app
+        run: flutter test --no-pub test/app_config_test.dart
+
+      - name: Preparar configuración desde GitHub Secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          PUBLIC_CASE_WEB_URL: ${{ secrets.PUBLIC_CASE_WEB_URL }}
+        run: |
+          umask 077
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from urllib.parse import urlsplit
+
+          names = ("SUPABASE_URL", "PUBLIC_CASE_WEB_URL")
+          config = {name: os.environ[name] for name in names}
+          for name, url in config.items():
+              try:
+                  endpoint = urlsplit(url)
+              except ValueError:
+                  raise SystemExit(f"{name} debe ser un origen HTTPS válido.")
+              if (endpoint.scheme != "https" or not endpoint.hostname
+                      or endpoint.username is not None or endpoint.query
+                      or endpoint.fragment or endpoint.path not in ("", "/")
+                      or url != url.strip()):
+                  raise SystemExit(f"{name} debe ser un origen HTTPS válido.")
+          key = os.environ["SUPABASE_PUBLISHABLE_KEY"]
+          prefix = "sb_publishable_"
+          if not key.startswith(prefix) or len(key) <= len(prefix) or key != key.strip():
+              raise SystemExit("SUPABASE_PUBLISHABLE_KEY debe ser una clave publicable.")
+          config["SUPABASE_PUBLISHABLE_KEY"] = key
+          path = Path(os.environ["RUNNER_TEMP"]) / "mobile-config.json"
+          path.write_text(json.dumps(config), encoding="utf-8")
+          PY
+
+      - name: Compilar el APK de prueba con valores inyectados
+        run: flutter build apk --debug --no-pub --dart-define-from-file="$RUNNER_TEMP/mobile-config.json"
+
+      - name: Eliminar configuración temporal
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/mobile-config.json"
